@@ -1,0 +1,29 @@
+"use client";
+import { Download, Upload } from "lucide-react";
+import { supabase } from "../../lib/supabase/client";
+import Conflicts from "../../components/Conflicts";
+import { db } from "../../lib/db";
+import { toast } from "../../components/Toast";
+export default function Settings() {
+  const exportData = async () => {
+    const out: Record<string, unknown> = {};
+    for (const t of db.tables.filter(t => t.name !== "shadow")) out[t.name] = await t.toArray();
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: "application/json" }));
+    a.download = "planner-backup.json"; a.click(); URL.revokeObjectURL(a.href); toast("Backup downloaded");
+  };
+  const restore = async (file?: File) => {
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.habits)) throw new Error();
+      await db.transaction("rw", db.tables, async () => { for (const t of db.tables.filter(t => t.name !== "shadow")) if (Array.isArray(data[t.name])) await t.bulkPut(data[t.name]); });
+      toast("Backup restored");
+    } catch { toast("This file is not a valid planner backup"); }
+  };
+  return <main><h1>Settings</h1><div className="chips"><button onClick={exportData}><Download size={16} /> Download backup</button>
+    <label><Upload size={16} /> Restore backup <input type="file" accept=".json" onChange={e => restore(e.target.files?.[0])} /></label></div>
+    <button onClick={async () => { const { error } = await supabase().auth.signOut({ scope: "local" }); if (error) toast("Could not log out. Try again."); else location.assign("/login"); }}>Log out</button>
+    <Conflicts />
+    <p>Restoring replaces records that have the same ID and keeps the rest.</p></main>;
+}

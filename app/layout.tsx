@@ -1,0 +1,12 @@
+import Nav from "../components/Nav";
+import Toaster from "../components/Toast";
+import "./globals.css";
+import { Cairo } from "next/font/google";
+const font = Cairo({ subsets: ["latin", "arabic"] });
+import SessionGuard from "../components/SessionGuard";
+import Sync from "../components/Sync";
+import SW from "../components/SW";
+export const metadata = { title: "2027 Planner", icons: { apple: "/icon-192.png" } };
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <html lang="en"><body className={font.className}><Nav /><Sync>{children}</Sync><Toaster /><SW /><SessionGuard /></body></html>;
+}
