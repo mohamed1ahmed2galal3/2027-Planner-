@@ -23,7 +23,9 @@ export default function Calendar() {
       <h2>{sel.toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</h2>
       {(["month", "week", "day"] as const).map(v => <button key={v} aria-pressed={view === v} onClick={() => setView(v)}>{v}</button>)}
     </div>
-    <div className="cal">{cells.map(d => <button key={day(d)} aria-pressed={day(d) === day(sel)} style={{ opacity: view === "month" && d.getMonth() !== sel.getMonth() ? 0.4 : 1 }} onClick={() => setSel(d)}>
+    <div className="today-banner"><b>{new Date().getDate()}</b><div><strong>{new Date().toLocaleDateString("en-GB", { weekday: "long" })}</strong><span>{new Date().toLocaleDateString("en-GB", { month: "long", year: "numeric" })}</span></div></div>
+    {view !== "day" && <div className="weekdays">{["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"].map((n, i) => <div key={n} aria-current={i === new Date().getDay() ? "date" : undefined} style={{ "--c": ["#ff7a7a","#ffa94d","#ffd43b","#69db7c","#38d9c9","#74a9ff","#c495fd"][i] } as React.CSSProperties}>{n.slice(0, 3)}<span>{n.slice(3)}</span></div>)}</div>}
+    <div className="cal">{cells.map(d => <button key={day(d)} className={day(d) === day() ? "is-today" : undefined} aria-pressed={day(d) === day(sel)} style={{ opacity: view === "month" && d.getMonth() !== sel.getMonth() ? 0.4 : 1 }} onClick={() => setSel(d)}>
       <b>{d.getDate()}</b>{on(d).slice(0, 3).map(e => <span key={e.id} dir="auto">{e.title}</span>)}
     </button>)}</div>
     <h3>{sel.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</h3>

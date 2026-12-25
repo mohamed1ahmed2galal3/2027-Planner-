@@ -21,4 +21,4 @@ export async function middleware(request: NextRequest) {
   response.cookies.getAll().forEach(c => redirect.cookies.set(c));
   return redirect;
 }
-export const config = { matcher: ["/((?!_next/|sw.js|manifest.webmanifest|.*\\.png|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!api/reminders/send|_next/|sw.js|manifest.webmanifest|.*\\.png|favicon.ico).*)"] };

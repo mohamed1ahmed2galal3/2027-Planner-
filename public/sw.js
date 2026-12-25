@@ -1,5 +1,5 @@
-const CACHE = "planner-v6";
-const PAGES = ["/", "/habits", "/calendar", "/money", "/lists", "/reflection", "/stats", "/settings"];
+const CACHE = "planner-v8";
+const PAGES = ["/", "/habits", "/calendar", "/money", "/lists", "/reflection", "/stats", "/settings", "/reminders"];
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
   for (const p of PAGES) {
@@ -21,3 +21,8 @@ self.addEventListener("fetch", e => {
     return res;
   }).catch(async () => (await caches.match(request)) ?? Response.error()));
 });
+self.addEventListener("push", e => {
+  const data = e.data?.json() ?? {};
+  e.waitUntil(self.registration.showNotification(data.title ?? "2027 Planner", { body: data.body, icon: "/icon-192.png" }));
+});
+self.addEventListener("notificationclick", e => { e.notification.close(); e.waitUntil(self.clients.openWindow("/reminders")); });
