@@ -2,7 +2,7 @@ import Dexie, { type Table } from "dexie";
 type Base = { id: string; updated_at: string; version: number; sync_status: "pending" | "synced"; deleted_at: string | null };
 export type Habit = Base & { title: string; icon: string; color: string; days: number[]; start: string };
 export type Done = { habit_id: string; date: string; completed: boolean };
-export type Goal = Base & { title: string; category: string; progress: number; target?: string };
+export type Goal = Base & { title: string; category: string; progress: number; target?: string; description?: string; priority?: string; status?: string };
 export const meta = (): Base => ({ id: crypto.randomUUID(), updated_at: new Date().toISOString(), version: 1, sync_status: "pending", deleted_at: null });
 export const day = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const shift = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);

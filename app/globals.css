@@ -80,3 +80,4 @@ body{padding-bottom:80px}
 .year{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,12px);grid-auto-columns:12px;gap:3px;overflow-x:auto}
 .year i{border-radius:3px}
 .pre{white-space:pre-wrap}
+.goal .wide{grid-column:1/-1;margin:0}.goal textarea.wide{min-height:56px;font-size:13px}

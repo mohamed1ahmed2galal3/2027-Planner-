@@ -1,4 +1,5 @@
 "use client";
+import JournalHistory from "../../components/JournalHistory";
 import Celebrate from "../../components/Celebrate";
 import { streaks } from "../../lib/streak";
 import { Trash2, Briefcase, HeartPulse, Coins, Sprout, Users } from "lucide-react";
@@ -50,6 +51,7 @@ export default function Habits() {
       {["Su","Mo","Tu","We","Th","Fr","Sa"].map((n, i) => <label key={n}><input type="checkbox" checked={h.days.includes(i)} onChange={() => { const next = h.days.includes(i) ? h.days.filter(x => x !== i) : [...h.days, i]; if (next.length) edit({ days: next }); }} />{n}</label>)}
       <button aria-label="Delete" onClick={() => remove(db.habits, h.id, "Habit")}><Trash2 size={15} /></button></div>; })}</details>
     <Journal date={day(sel)} />
+    <JournalHistory />
     <form onSubmit={e => { e.preventDefault(); if (!title.trim() || !days.length) return; db.habits.add({ ...meta(), title: title.trim(), icon, color, days, start: day() }); setTitle(""); toast("Habit added"); }}>
       <input required dir="auto" placeholder="New habit" value={title} onChange={e => setTitle(e.target.value)} />
       <input aria-label="Emoji" size={3} value={icon} onChange={e => setIcon(e.target.value)} />

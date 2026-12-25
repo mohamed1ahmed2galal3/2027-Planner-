@@ -2,7 +2,7 @@ import type { DB } from "./db";
 // Three-way sync: local row vs. server row vs. the copy saved at the last sync ("shadow").
 export const TABLES = [ // [local, remote, key columns, data columns]; parents come before children
   ["habits","habits","id","title icon color days start"], ["done","habit_completions","habit_id date","habit_id date completed"],
-  ["goals","goals","id","title category progress target"], ["journal","journal_entries","date","date content"],
+  ["goals","goals","id","title category progress target description priority status"], ["journal","journal_entries","date","date content"],
   ["sgoals","savings_goals","id","name target"], ["txs","transactions","id","title piasters kind category date goal_id"],
   ["items","list_items","id","list title done"], ["events","calendar_events","id","title date time repeat skip"], ["kv","user_values","key","key value"],
 ] as const;
@@ -17,7 +17,7 @@ export async function sync(db: DB, api: Api) {
   for (const [name, remote, keys, cols] of TABLES) {
     const table = db.table(name), keyCols = keys.split(" "), fields = cols.split(" ");
     const keyOf = (r: Row) => keyCols.map(k => r[k]).join("|");
-    const canon = (r?: Row) => !r || r.deleted_at ? null : JSON.stringify(fields.map(f => r[f] === "" && (f === "target" || f === "goal_id") ? null : r[f] ?? null));
+    const canon = (r?: Row) => !r || r.deleted_at ? null : JSON.stringify(fields.map(f => r[f] === "" && ["target", "goal_id", "description", "priority", "status"].includes(f) ? null : r[f] ?? null));
     const server = new Map((await api.pull(remote)).map(r => [keyOf(r), r]));
     const shadows = new Map((await db.shadow.where("k").startsWith(name + ":").toArray()).map(s => [s.k.slice(name.length + 1), s.data]));
     let local = new Map((await table.toArray()).map((r: Row) => [keyOf(r), r]));
@@ -35,7 +35,10 @@ export async function sync(db: DB, api: Api) {
     for (const key of new Set([...local.keys(), ...server.keys(), ...shadows.keys()])) {
       try {
         const mine = local.get(key), theirs = server.get(key);
-        const L = canon(mine), R = canon(theirs), S = shadows.get(key);
+        const L = canon(mine), R = canon(theirs);
+        let S = shadows.get(key);
+        // copies saved before a column was added are shorter: pad them so they don't look edited
+        if (S) { const old = JSON.parse(S); S = JSON.stringify([...old, ...Array(fields.length - old.length).fill(null)]); }
         const remember = (data: string | null) => db.shadow.put({ k: `${name}:${key}`, data });
         if (L === R) { if (S !== R) await remember(R); continue; }
         const localChanged = S === undefined ? !!mine : L !== S;
