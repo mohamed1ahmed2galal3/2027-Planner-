@@ -9,9 +9,11 @@ export default function Nav() {
   useEffect(() => setOpen(false), [path]);
   if (["/login","/forgot-password","/update-password"].includes(path)) return null;
   const item = ([href, name, Icon, c]: (typeof links)[number]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} style={{ "--c": c } as React.CSSProperties}><Icon size={19} />{name}</Link>;
+  const dock = ([href, name, Icon, c]: (typeof links)[number]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} style={{ "--c": c } as React.CSSProperties}><i><Icon size={21} /></i><small>{name}</small></Link>;
   return <>
     <nav className="top">{links.map(item)}</nav>
-    {open && <nav className="sheet">{links.slice(4).map(item)}</nav>}
-    <nav className="bottom">{links.slice(0, 4).map(item)}<button aria-expanded={open} onClick={() => setOpen(!open)}><Menu size={19} />More</button></nav>
+    {open && <><div className="backdrop" onClick={() => setOpen(false)} /><nav className="sheet">{[links[2], ...links.slice(4)].map(([href, name, Icon, c]) => <Link key={href} href={href} aria-current={path === href ? "page" : undefined} style={{ "--c": c } as React.CSSProperties} onClick={() => setOpen(false)}><i><Icon size={22} /></i>{name}</Link>)}</nav></>}
+    <nav className="bottom">{[links[0], links[1]].map(dock)}<span />{dock(links[3])}
+      <button aria-expanded={open} onClick={() => setOpen(!open)} style={{ "--c": "#a98bee" } as React.CSSProperties}><i><Menu size={21} /></i><small>More</small></button></nav>
   </>;
 }
