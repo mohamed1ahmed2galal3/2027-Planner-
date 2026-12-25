@@ -5,8 +5,9 @@ import { Cairo } from "next/font/google";
 const font = Cairo({ subsets: ["latin", "arabic"] });
 import SessionGuard from "../components/SessionGuard";
 import Sync from "../components/Sync";
+import QuickAdd from "../components/QuickAdd";
 import SW from "../components/SW";
 export const metadata = { title: "2027 Planner", icons: { apple: "/icon-192.png" } };
 export default function Layout({ children }: { children: React.ReactNode }) {
-  return <html lang="en"><body className={font.className}><Nav /><Sync>{children}</Sync><Toaster /><SW /><SessionGuard /></body></html>;
+  return <html lang="en"><body className={font.className}><Nav /><Sync>{children}</Sync><Toaster /><QuickAdd /><SW /><SessionGuard /></body></html>;
 }

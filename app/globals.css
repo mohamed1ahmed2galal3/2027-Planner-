@@ -67,3 +67,7 @@ button,input,select,textarea{font-family:inherit}
 .cal button{border-radius:14px}
 .cal .is-today{background:linear-gradient(160deg,#4d7cff55,#9b6bea33)} .cal .is-today b{background:#f5f7fa;color:#101827;border-radius:99px;width:28px;line-height:28px;text-align:center}
 @media(max-width:760px){.weekdays span{display:none}}
+.fab{position:fixed;left:16px;bottom:16px;z-index:15;width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;background:linear-gradient(135deg,#4d7cff,#e7699f);box-shadow:0 10px 25px #0007}
+.quick{position:fixed;left:16px;bottom:84px;z-index:15;width:min(340px,calc(100vw - 32px));flex-direction:column;align-items:stretch;margin:0}
+.quick .chips{margin:0}
+body{padding-bottom:80px}

@@ -43,7 +43,12 @@ export default function Habits() {
       onClick={() => db.done.put({ habit_id: h.id, date: day(sel), completed: !isDone(h, sel) })}>
       <i>{isDone(h, sel) ? "✓" : ""}</i>{streak(h) > 0 && <em>🔥 {streak(h)}</em>}<b>{h.icon}</b><span dir="auto">{h.title}</span>
     </button>)}</div>
-    <details><summary>Edit habits</summary>{habits.filter(h => !h.deleted_at).map(h => <p key={h.id} className="row"><input aria-label="Habit name" dir="auto" defaultValue={h.title} onBlur={e => e.target.value.trim() && db.habits.update(h.id, { title: e.target.value.trim(), updated_at: new Date().toISOString(), version: h.version + 1, sync_status: "pending" })} /><button onClick={() => remove(db.habits, h.id, "Habit")} aria-label="Delete"><Trash2 size={15} /></button></p>)}</details>
+    <details><summary>Edit habits</summary>{habits.filter(h => !h.deleted_at).map(h => { const edit = (patch: Partial<Habit>) => db.habits.update(h.id, { ...patch, updated_at: new Date().toISOString(), version: h.version + 1, sync_status: "pending" }); return <div key={h.id} className="chips panel">
+      <input aria-label="Icon" size={3} defaultValue={h.icon} onBlur={e => e.target.value.trim() && edit({ icon: e.target.value.trim() })} />
+      <input aria-label="Habit name" dir="auto" defaultValue={h.title} onBlur={e => e.target.value.trim() && edit({ title: e.target.value.trim() })} />
+      <input type="color" aria-label="Color" value={h.color} onChange={e => edit({ color: e.target.value })} />
+      {["Su","Mo","Tu","We","Th","Fr","Sa"].map((n, i) => <label key={n}><input type="checkbox" checked={h.days.includes(i)} onChange={() => { const next = h.days.includes(i) ? h.days.filter(x => x !== i) : [...h.days, i]; if (next.length) edit({ days: next }); }} />{n}</label>)}
+      <button aria-label="Delete" onClick={() => remove(db.habits, h.id, "Habit")}><Trash2 size={15} /></button></div>; })}</details>
     <Journal date={day(sel)} />
     <form onSubmit={e => { e.preventDefault(); if (!title.trim() || !days.length) return; db.habits.add({ ...meta(), title: title.trim(), icon, color, days, start: day() }); setTitle(""); toast("Habit added"); }}>
       <input required dir="auto" placeholder="New habit" value={title} onChange={e => setTitle(e.target.value)} />

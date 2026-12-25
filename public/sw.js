@@ -1,5 +1,5 @@
-const CACHE = "planner-v8";
-const PAGES = ["/", "/habits", "/calendar", "/money", "/lists", "/reflection", "/stats", "/settings", "/reminders"];
+const CACHE = "planner-v9";
+const PAGES = ["/", "/habits", "/calendar", "/money", "/lists", "/reflection", "/stats", "/settings", "/reminders", "/today"];
 self.addEventListener("install", e => e.waitUntil((async () => {
   const c = await caches.open(CACHE);
   for (const p of PAGES) {
