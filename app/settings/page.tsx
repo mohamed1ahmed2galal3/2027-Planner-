@@ -5,6 +5,7 @@ import { supabase } from "../../lib/supabase/client";
 import Conflicts from "../../components/Conflicts";
 import { disablePush } from "../../lib/push";
 import ThemePicker from "../../components/Theme";
+import DeleteAccount from "../../components/DeleteAccount";
 import { db } from "../../lib/db";
 import { toast } from "../../components/Toast";
 export default function Settings() {
@@ -30,5 +31,6 @@ export default function Settings() {
     <label><Upload size={16} /> Restore backup <input type="file" accept=".json" onChange={e => restore(e.target.files?.[0])} /></label></div>
     <button onClick={async () => { await disablePush().catch(console.error); const { error } = await supabase().auth.signOut({ scope: "local" }); if (error) toast("Could not log out. Try again."); else location.assign("/login"); }}>Log out</button>
     <Conflicts />
+    <DeleteAccount />
     <p>Restoring replaces records that have the same ID and keeps the rest.</p></main>;
 }

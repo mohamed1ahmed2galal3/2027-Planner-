@@ -1,4 +1,5 @@
 "use client";
+import Questions from "../../components/Questions";
 import { useCurrency } from "../../lib/currency";
 import Weekly from "../../components/Weekly";
 import Progress from "../../components/Progress";
@@ -45,6 +46,9 @@ export default function Stats() {
     </div>
     <div className="goals" style={{ marginTop: 12 }}>{cards.map(([n, v, c]) => <article className="panel" key={n} style={{ background: c + "26", borderColor: c }}><small>{n}</small><h2 dir="auto">{v}</h2></article>)}</div>
     <Weekly />
+    <Questions id={"review:" + month} title="📝 Monthly reflection" questions={["What went well this month?","What was difficult?","What did I learn?","What should I improve next month?","What am I proud of?"]} />
+    <h2>🎆 {month.slice(0, 4)} in numbers</h2><p className="panel">✅ {data.done.filter(d => d.completed && d.date.startsWith(month.slice(0, 4))).length} habit completions · 📔 {data.journal.filter(j => j.date.startsWith(month.slice(0, 4)) && j.content.trim()).length} journal entries · 🎯 {goals.filter(g => g.progress === 100).length} goals completed</p>
+    <details><summary>Year-end reflection</summary><Questions id={"year:" + month.slice(0, 4)} title={"Reflecting on " + month.slice(0, 4)} questions={["My biggest achievement","My biggest challenge","What changed in my life?","What am I most proud of?","What do I want to improve next year?"]} /></details>
     <Progress />
   </main>;
 }

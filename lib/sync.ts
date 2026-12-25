@@ -4,7 +4,7 @@ export const TABLES = [ // [local, remote, key columns, data columns]; parents c
   ["habits","habits","id","title icon color days start"], ["done","habit_completions","habit_id date","habit_id date completed"],
   ["goals","goals","id","title category progress target description priority status"], ["journal","journal_entries","date","date content"],
   ["sgoals","savings_goals","id","name target"], ["txs","transactions","id","title piasters kind category date goal_id"],
-  ["items","list_items","id","list title done"], ["events","calendar_events","id","title date time repeat skip"], ["kv","user_values","key","key value"],
+  ["items","list_items","id","list title done url priority sort_order"], ["events","calendar_events","id","title date time repeat skip end_time until"], ["kv","user_values","key","key value"],
 ] as const;
 export type Row = Record<string, any>;
 export type Api = {
@@ -17,7 +17,7 @@ export async function sync(db: DB, api: Api) {
   for (const [name, remote, keys, cols] of TABLES) {
     const table = db.table(name), keyCols = keys.split(" "), fields = cols.split(" ");
     const keyOf = (r: Row) => keyCols.map(k => r[k]).join("|");
-    const canon = (r?: Row) => !r || r.deleted_at ? null : JSON.stringify(fields.map(f => r[f] === "" && ["target", "goal_id", "description", "priority", "status"].includes(f) ? null : r[f] ?? null));
+    const canon = (r?: Row) => !r || r.deleted_at ? null : JSON.stringify(fields.map(f => r[f] === "" && ["target", "goal_id", "description", "priority", "status", "url", "end_time", "until"].includes(f) ? null : r[f] ?? null));
     const server = new Map((await api.pull(remote)).map(r => [keyOf(r), r]));
     const shadows = new Map((await db.shadow.where("k").startsWith(name + ":").toArray()).map(s => [s.k.slice(name.length + 1), s.data]));
     let local = new Map((await table.toArray()).map((r: Row) => [keyOf(r), r]));

@@ -35,13 +35,13 @@ export const db = new DB();
 export type Entry = { date: string; content: string; updated_at: string; sync_status: "pending" };
 export type Tx = Base & { title: string; piasters: number; kind: "income" | "expense" | "save" | "withdraw"; category: string; date: string; goal_id?: string };
 export type SGoal = Base & { name: string; target: number };
-export type Item = Base & { list: string; title: string; done: boolean };
+export type Item = Base & { list: string; title: string; done: boolean; url?: string; priority?: string; sort_order?: number };
 export const gone = () => ({ deleted_at: new Date().toISOString(), updated_at: new Date().toISOString(), sync_status: "pending" as const });
 export type Repeat = "none" | "daily" | "weekly" | "monthly" | "yearly";
-export type Ev = Base & { title: string; date: string; time: string; repeat: Repeat; skip: string[] };
+export type Ev = Base & { title: string; date: string; time: string; repeat: Repeat; skip: string[]; end_time?: string; until?: string | null };
 export function occurs(e: Ev, d: Date) {
   const key = day(d);
-  if (e.deleted_at || key < e.date || e.skip.includes(key)) return false;
+  if (e.deleted_at || key < e.date || e.skip.includes(key) || (!!e.until && key > e.until)) return false;
   const s = new Date(e.date + "T00:00");
   const last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   const sameDay = d.getDate() === Math.min(s.getDate(), last); // 31st falls on month end

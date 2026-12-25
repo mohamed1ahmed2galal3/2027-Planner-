@@ -141,3 +141,6 @@ body{background:radial-gradient(900px at 0 0,var(--glow1),transparent),radial-gr
 @keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96)}}
 @keyframes spin{from{rotate:-90deg}}
 @media(prefers-reduced-motion:reduce){.sheet,.quick,.fab svg{animation:none!important}.bottom i{transition:none!important}}
+.item{border-bottom:1px solid var(--line);padding:6px 0} .item summary{cursor:pointer;opacity:.6}
+input.bare{flex:1;min-width:0;background:none;border-color:transparent;padding:4px}
+.row input[type=checkbox]{width:20px;height:20px}
