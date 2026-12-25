@@ -1,15 +1,17 @@
 "use client";
+import { useCurrency } from "../lib/currency";
 import { useLiveQuery } from "dexie-react-hooks";
 import { Trash2 } from "lucide-react";
 import { db, meta, day, type Tx } from "../lib/db";
 import { toast, remove } from "./Toast";
 export default function Savings({ txs }: { txs: Tx[] }) {
+  const currency = useCurrency();
   const goals = useLiveQuery(() => db.sgoals.filter(g => !g.deleted_at).toArray(), []) ?? [];
   return <section><h2>🏦 Savings goals</h2><div className="goals">{goals.map(g => {
       const saved = txs.filter(t => t.goal_id === g.id).reduce((n, t) => n + (t.kind === "save" ? t.piasters : -t.piasters), 0);
       const pct = Math.max(0, Math.min(100, Math.round(saved / g.target * 100)));
       return <article key={g.id} className="panel"><h3 dir="auto">{g.name}</h3><progress value={pct} max={100} />
-        <p>{(saved / 100).toLocaleString("en")} of {(g.target / 100).toLocaleString("en")} EGP ({pct}%), {(Math.max(0, g.target - saved) / 100).toLocaleString("en")} left</p>
+        <p>{(saved / 100).toLocaleString("en")} of {(g.target / 100).toLocaleString("en")} {currency} ({pct}%), {(Math.max(0, g.target - saved) / 100).toLocaleString("en")} left</p>
         <form onSubmit={e => { e.preventDefault(); const f = e.currentTarget;
           const kind = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") === "withdraw" ? "withdraw" : "save";
           const piasters = Math.round(Number(new FormData(f).get("amount")) * 100);

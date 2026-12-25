@@ -1,4 +1,5 @@
 "use client";
+import { useCurrency } from "../../lib/currency";
 import Weekly from "../../components/Weekly";
 import Progress from "../../components/Progress";
 import Bars from "../../components/Bars";
@@ -8,6 +9,7 @@ import { db, day, scheduled } from "../../lib/db";
 export default function Stats() {
   const [month, setMonth] = useState(day().slice(0, 7));
   const data = useLiveQuery(async () => ({ habits: await db.habits.toArray(), done: await db.done.toArray(), journal: await db.journal.toArray(), txs: await db.txs.toArray(), goals: await db.goals.toArray(), kv: await db.kv.toArray() }), []);
+  const currency = useCurrency();
   if (!data) return <main>Loading…</main>;
   const [y, m] = month.split("-").map(Number);
   let planned = 0, completed = 0; const per: Record<string, number> = {};
@@ -16,7 +18,7 @@ export default function Stats() {
       planned++;
       if (data.done.some(x => x.habit_id === h.id && x.date === day(d) && x.completed)) { completed++; per[h.title] = (per[h.title] ?? 0) + 1; }
     }
-  const money = (k: string) => (data.txs.filter(t => !t.deleted_at && t.kind === k && t.date.startsWith(month)).reduce((n, t) => n + t.piasters, 0) / 100).toLocaleString("en") + " EGP";
+  const money = (k: string) => (data.txs.filter(t => !t.deleted_at && t.kind === k && t.date.startsWith(month)).reduce((n, t) => n + t.piasters, 0) / 100).toLocaleString("en") + " " + currency;
   const goals = data.goals.filter(g => !g.deleted_at);
   const moods = data.kv.filter(x => x.key.startsWith("mood:" + month)).map(x => x.value);
   const sumOf = (k: string) => data.txs.filter(t => !t.deleted_at && t.kind === k && t.date.startsWith(month)).reduce((n, t) => n + t.piasters, 0) / 100;
