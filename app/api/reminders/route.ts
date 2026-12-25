@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
   if (!app || !token) return fail("Reminders are not configured on the server yet.", 503);
   const b = await req.json().catch(() => null);
   const title = String(b?.title ?? "").trim().slice(0, 100), message = String(b?.message ?? "").trim().slice(0, 300);
+  const kind = ["morning", "evening"].includes(b?.kind) ? b.kind : "custom";
   const repeat = String(b?.repeat), when = new Date(String(b?.when)), zone = String(b?.zone);
   if (!title || !["once", "daily", "weekly", "monthly"].includes(repeat) || isNaN(+when)) return fail("Check the title and time.");
   if (repeat === "once" && +when <= Date.now()) return fail("Pick a time in the future.");
@@ -31,7 +32,7 @@ export async function POST(req: NextRequest) {
       : (await q.schedules.create({ destination: url, cron: `CRON_TZ=${zone} ${+parts.minute} ${+parts.hour} ${day} * ${weekday}`, body: JSON.stringify({ id }), headers: { "Content-Type": "application/json" } })).scheduleId;
   } catch (e) { console.error(e); return fail("The scheduler rejected this reminder.", 502); }
   const label = `${repeat}: ${when.toLocaleString("en-GB", { timeZone: zone })}`;
-  const { error } = await ctx.db.from("reminders").insert({ id, title, message, repeat, label, qstash_id: qstashId });
+  const { error } = await ctx.db.from("reminders").insert({ id, kind, zone, title, message, repeat, label, qstash_id: qstashId });
   if (error) { await cancel(q, repeat, qstashId).catch(console.error); return fail("Could not save the reminder.", 500); }
   return NextResponse.json({ ok: true });
 }

@@ -1,4 +1,5 @@
 "use client";
+import Memories from "../../components/Memories";
 import Celebrate from "../../components/Celebrate";
 import Link from "next/link";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -27,5 +28,6 @@ export default function Today() {
     <h2>Today's schedule</h2>
     {events.map(e => <p key={e.id} className="panel" dir="auto">{e.time || "All day"} · {e.title}</p>)}
     {!events.length && <p>Nothing planned. <Link href="/calendar">Open the calendar</Link></p>}
+    <Memories />
   </main>;
 }

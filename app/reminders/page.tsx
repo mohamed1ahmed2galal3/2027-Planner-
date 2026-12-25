@@ -21,6 +21,12 @@ export default function Reminders() {
   };
   return <main><h1>🔔 Reminders</h1>
     <button onClick={() => enablePush().then(() => toast("Notifications enabled on this device"), e => toast(e.message))}><BellRing size={16} /> Enable notifications on this device</button>
+    <div className="goals">{([["morning", "🌅 Morning summary", "08:00"], ["evening", "🌙 Evening check-in", "21:00"]] as const).map(([kind, label, time]) => {
+      const active = reminders.find(r => r.kind === kind);
+      return <form key={kind} className="panel" onSubmit={async e => { e.preventDefault(); setBusy(true);
+        const [h, m] = String(new FormData(e.currentTarget).get("time")).split(":").map(Number), when = new Date(); when.setHours(h, m, 0, 0);
+        if (await api("/api/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind, title: label, repeat: "daily", when: when.toISOString(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone }) })) toast("Reminder scheduled");
+        setBusy(false); }}><b>{label}</b>{active ? <small>On, {active.label}. Delete it below to change the time.</small> : <><input name="time" type="time" required defaultValue={time} aria-label={label + " time"} /><button disabled={busy}>Turn on</button></>}</form>; })}</div>
     <form onSubmit={async e => { e.preventDefault(); const f = e.currentTarget, d = Object.fromEntries(new FormData(f)); setBusy(true);
       const ok = await api("/api/reminders", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...d, when: new Date(String(d.when)).toISOString(), zone: Intl.DateTimeFormat().resolvedOptions().timeZone }) });
       if (ok) { f.reset(); toast("Reminder scheduled"); } setBusy(false); }}>
