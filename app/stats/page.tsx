@@ -1,4 +1,5 @@
 "use client";
+import Progress from "../../components/Progress";
 import Bars from "../../components/Bars";
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
@@ -40,5 +41,6 @@ export default function Stats() {
       <Bars title="🎯 Goals by category" rows={byCat} max={100} />
     </div>
     <div className="goals" style={{ marginTop: 12 }}>{cards.map(([n, v, c]) => <article className="panel" key={n} style={{ background: c + "26", borderColor: c }}><small>{n}</small><h2 dir="auto">{v}</h2></article>)}</div>
+    <Progress />
   </main>;
 }

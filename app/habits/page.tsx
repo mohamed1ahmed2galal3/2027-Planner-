@@ -1,4 +1,6 @@
 "use client";
+import Celebrate from "../../components/Celebrate";
+import { streaks } from "../../lib/streak";
 import { Trash2, Briefcase, HeartPulse, Coins, Sprout, Users } from "lucide-react";
 import { toast, remove } from "../../components/Toast";
 import { useLiveQuery } from "dexie-react-hooks";
@@ -18,12 +20,9 @@ export default function Habits() {
   const kv = useLiveQuery(() => db.kv.toArray(), []) ?? [];
   const isDone = (h: Habit, d: Date) => done.some(x => x.habit_id === h.id && x.date === day(d) && x.completed);
   const stats = (d: Date) => { const l = habits.filter(h => scheduled(h, d)); const n = l.filter(h => isDone(h, d)).length; return { l, n, pct: l.length ? Math.round(n / l.length * 100) : 0 }; };
-  const streak = (h: Habit) => {
-    let d = new Date(), n = 0;
-    if (!isDone(h, d)) d = shift(d, -1); // today is still open
-    for (; day(d) >= h.start; d = shift(d, -1)) if (h.days.includes(d.getDay())) { if (!isDone(h, d)) break; n++; }
-    return n;
-  };
+  const doneSet = new Set(done.filter(d => d.completed).map(d => `${d.habit_id}|${d.date}`));
+  const rest = new Set(kv.filter(k => k.key.startsWith("rest:") && k.value === "1").map(k => k.key.slice(5)));
+  const streak = (h: Habit) => streaks(h, doneSet, rest).current;
   const week = Array.from({ length: 7 }, (_, i) => shift(sel, i - sel.getDay()));
   const today = stats(sel), future = day(sel) > day();
   const mood = kv.find(x => x.key === "mood:" + day(sel))?.value;
@@ -37,6 +36,7 @@ export default function Habits() {
       </button>)}
       <button aria-label="Next week" onClick={() => setSel(shift(sel, 7))}>›</button>
     </section>
+    <Celebrate date={day(sel)} all={today.l.length > 0 && today.n === today.l.length} />
     <h2>{sel.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })} <small>{today.n} of {today.l.length}</small></h2>
     <div className="chips">Mood {moods.map(m => <button key={m} aria-pressed={mood === m} onClick={() => db.kv.put({ key: "mood:" + day(sel), value: m })}>{m}</button>)}</div>
     <div className="cards">{today.l.map(h => <button key={h.id} className="card" disabled={future} aria-pressed={isDone(h, sel)} style={{ background: h.color }}
