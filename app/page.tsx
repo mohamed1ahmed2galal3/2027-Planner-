@@ -34,13 +34,16 @@ export default function Home() {
       <div className="goals">
         {goals.filter(g => filter === "All" || g.category === filter).map(g => <article key={g.id} className="goal" style={{ "--c": cats[g.category] } as React.CSSProperties}>
           <div className="ring" style={{ "--p": g.progress } as React.CSSProperties}><span>{g.progress}%</span></div>
-          <div><input className="title" key={g.title} dir="auto" aria-label="Goal title" defaultValue={g.title} onBlur={e => { const v = e.target.value.trim(); if (v && v !== g.title) { save(g, { title: v }); toast("Goal updated"); } }} /><small>{(() => { const I = { Work: Briefcase, Health: HeartPulse, Money: Coins, Growth: Sprout, People: Users }[g.category]; return I && <I size={14} />; })()} {g.category}</small>
-            <select aria-label="Goal category" value={g.category} onChange={e => save(g, { category: e.target.value })}>{Object.keys(cats).map(c => <option key={c}>{c}</option>)}</select>
-            <input type="date" aria-label="Target date" value={g.target ?? ""} onChange={e => save(g, { target: e.target.value })} /></div>
+          <div><input className="title" key={g.title} dir="auto" aria-label="Goal title" defaultValue={g.title} onBlur={e => { const v = e.target.value.trim(); if (v && v !== g.title) { save(g, { title: v }); toast("Goal updated"); } }} /><small>{(() => { const I = { Work: Briefcase, Health: HeartPulse, Money: Coins, Growth: Sprout, People: Users }[g.category]; return I && <I size={14} />; })()} {g.category}</small></div>
+          <details className="wide"><summary>Details</summary>
           <textarea className="wide" dir="auto" aria-label="Description" placeholder="Why does this goal matter?" defaultValue={g.description ?? ""} onBlur={e => { if (e.target.value !== (g.description ?? "")) save(g, { description: e.target.value }); }} />
           <div className="wide chips">
             <select aria-label="Status" value={g.status ?? "in_progress"} onChange={e => save(g, e.target.value === "completed" ? { status: "completed", progress: 100 } : { status: e.target.value })}>{[["not_started","Not started"],["in_progress","In progress"],["completed","Completed ✓"],["paused","Paused ⏸"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             <select aria-label="Priority" value={g.priority ?? "medium"} onChange={e => save(g, { priority: e.target.value })}>{[["high","🔴 High"],["medium","🟡 Medium"],["low","🟢 Low"]].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+          <div className="chips">
+            <select aria-label="Goal category" value={g.category} onChange={e => save(g, { category: e.target.value })}>{Object.keys(cats).map(c => <option key={c}>{c}</option>)}</select>
+            <input type="date" aria-label="Target date" value={g.target ?? ""} onChange={e => save(g, { target: e.target.value })} /></div>
+          </details>
           <input type="range" aria-label="Progress" value={g.progress} onChange={e => save(g, { progress: +e.target.value })} />
           <button onClick={() => remove(db.goals, g.id, "Goal")} aria-label="Delete"><Trash2 size={15} /></button>
         </article>)}

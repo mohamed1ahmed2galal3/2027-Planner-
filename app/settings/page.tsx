@@ -3,6 +3,7 @@ import { Download, Upload } from "lucide-react";
 import { supabase } from "../../lib/supabase/client";
 import Conflicts from "../../components/Conflicts";
 import { disablePush } from "../../lib/push";
+import ThemePicker from "../../components/Theme";
 import { db } from "../../lib/db";
 import { toast } from "../../components/Toast";
 export default function Settings() {
@@ -22,7 +23,7 @@ export default function Settings() {
       toast("Backup restored");
     } catch { toast("This file is not a valid planner backup"); }
   };
-  return <main><h1>Settings</h1><div className="chips"><button onClick={exportData}><Download size={16} /> Download backup</button>
+  return <main><h1>Settings</h1><ThemePicker /><div className="chips"><button onClick={exportData}><Download size={16} /> Download backup</button>
     <label><Upload size={16} /> Restore backup <input type="file" accept=".json" onChange={e => restore(e.target.files?.[0])} /></label></div>
     <button onClick={async () => { await disablePush().catch(console.error); const { error } = await supabase().auth.signOut({ scope: "local" }); if (error) toast("Could not log out. Try again."); else location.assign("/login"); }}>Log out</button>
     <Conflicts />
